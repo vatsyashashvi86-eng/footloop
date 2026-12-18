@@ -7,10 +7,10 @@ const rateLimit = require('express-rate-limit');
 const { query } = require('./db');
 const authRoutes = require('.routes/auth');
 const productRoutes = require('./routes/products');
-const cartRoutes = require('.routes/cart');
-const couponRoutes = require('.routes/coupons');
+const cartRoutes = require('./routes/cart');
+const couponRoutes = require('./routes/coupons');
 const orderRoutes = require('./routes/orders');
-const adminRoutes = require('.routes/admin');
+const adminRoutes = require('./routes/admin');
 const { AppError } = require('./errors');
 const { requireAuth, requireAdmin } = require('./auth');
 
