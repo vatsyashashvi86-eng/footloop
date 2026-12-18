@@ -1,6 +1,6 @@
 const express = require('express');
 const { query, withTransaction } = require('../db');
-const { AppError } = require('../lib/errors');
+const { AppError } = require('../errors');
 
 // Mounted as: app.use('/api/admin', requireAuth, requireAdmin, adminRoutes)
 //  - requireAuth loads the user FRESH from the database on every request, so the role checked by
