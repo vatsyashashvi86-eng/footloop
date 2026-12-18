@@ -5,14 +5,14 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
 const { query } = require('./db');
-const authRoutes = require('./auth');
+const authRoutes = require('.routes/auth');
 const productRoutes = require('./routes/products');
 const cartRoutes = require('./cart');
 const couponRoutes = require('./coupons');
 const orderRoutes = require('./routes/orders');
 const adminRoutes = require('./admin');
 const { AppError } = require('./errors');
-const { requireAuth, requireAdmin } = require('./middleware/auth');
+const { requireAuth, requireAdmin } = require('./auth');
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET === 'change-me') {
   throw new Error('Set a strong JWT_SECRET in your .env file.');
