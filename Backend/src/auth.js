@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { query } = require('../db');
+const { query } = require('./db');
 
 const COOKIE_NAME = 'footloop_token';
 
