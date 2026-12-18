@@ -1,0 +1,111 @@
+// Footloop database schema (PostgreSQL on Neon).
+// Rules Prisma cannot express (CHECK constraints, the zero-stock cart trigger)
+// live in the SQL of prisma/migrations/*_init/migration.sql.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER  @map("user")
+  ADMIN @map("admin")
+
+  @@map("role")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique // stored lowercased by the app
+  passwordHash String     @map("password_hash")
+  role         Role       @default(USER)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  cartItems    CartItem[]
+  orders       Order[]
+
+  @@map("users")
+}
+
+// Money is stored in paise (Rs 1,999 = 199900) to avoid float rounding
+model Shoe {
+  id          String     @id @default(cuid())
+  name        String
+  brand       String
+  description String     @default("")
+  pricePaise  Int        @map("price_paise")
+  imageUrl    String     @map("image_url")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  sizes       ShoeSize[]
+
+  @@unique([brand, name])
+  @@index([brand])
+  @@index([pricePaise])
+  @@map("shoes")
+}
+
+// One row per shoe per UK size (6 to 11), each with its own stock
+model ShoeSize {
+  id         String      @id @default(cuid())
+  shoeId     String      @map("shoe_id")
+  sizeUk     Int         @map("size_uk")
+  stock      Int         @default(0)
+  shoe       Shoe        @relation(fields: [shoeId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@unique([shoeId, sizeUk])
+  @@index([sizeUk, stock])
+  @@map("shoe_sizes")
+}
+
+// One row per (user, size); adding the same size again raises quantity
+model CartItem {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  shoeSizeId String   @map("shoe_size_id")
+  quantity   Int      @default(1)
+  createdAt  DateTime @default(now()) @map("created_at")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shoeSize   ShoeSize @relation(fields: [shoeSizeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, shoeSizeId])
+  @@map("cart_items")
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  userId          String      @map("user_id")
+  totalPaise      Int         @map("total_paise")
+  shippingName    String      @map("shipping_name")
+  shippingAddress String      @map("shipping_address")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  user            User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items           OrderItem[]
+
+  @@index([userId, createdAt])
+  @@map("orders")
+}
+
+// Name, brand, size and price are copied at purchase time so later edits
+// to a shoe never rewrite order history
+model OrderItem {
+  id             String   @id @default(cuid())
+  orderId        String   @map("order_id")
+  shoeSizeId     String   @map("shoe_size_id")
+  shoeName       String   @map("shoe_name")
+  brand          String
+  sizeUk         Int      @map("size_uk")
+  unitPricePaise Int      @map("unit_price_paise")
+  quantity       Int
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  shoeSize       ShoeSize @relation(fields: [shoeSizeId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@map("order_items")
+}

@@ -1,0 +1,30 @@
+# dependencies
+/node_modules
+**/node_modules
+
+# next.js / build output
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# generated Prisma client (rebuilt by `prisma generate` on install)
+/src/generated/
+
+# secrets: every .env file stays local; only the example is committed
+.env
+.env*
+*.env
+.env.txt
+!.env.example
+
+# vercel
+.vercel
+
+# logs and OS files
+logs/
+*.log
+.DS_Store
+*.pem
+/coverage
