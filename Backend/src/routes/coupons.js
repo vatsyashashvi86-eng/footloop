@@ -6,6 +6,7 @@ const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 // Returns { id, code, discountPct, discount }. Used by both "Apply" and the real checkout,
 // so the discount the shopper sees is the discount the server charges.
 async function evaluateCoupon(run, rawCode, subtotal) {
+const amount = Number(subtotal);
   const code = String(rawCode || '').trim().toUpperCase();
   if (!code) throw new AppError(400, 'Enter a coupon code.', { code: 'COUPON_INVALID' });
 
@@ -19,7 +20,7 @@ async function evaluateCoupon(run, rawCode, subtotal) {
 
   if (!c || !c.is_active) throw new AppError(400, 'That coupon code is not valid.', { code: 'COUPON_INVALID' });
   if (c.expired) throw new AppError(400, 'This coupon has expired.', { code: 'COUPON_INVALID' });
-  if (subtotal < c.min_order_amt) {
+  if (amount < c.min_order_amt) {
     throw new AppError(400, `This coupon needs an order of at least ${rupees(c.min_order_amt)}.`, { code: 'COUPON_INVALID' });
   }
 
@@ -27,7 +28,7 @@ async function evaluateCoupon(run, rawCode, subtotal) {
     id: c.id,
     code: c.code,
     discountPct: c.discount_pct,
-    discount: Math.floor((subtotal * c.discount_pct) / 100),
+    discount: Math.floor((amount * c.discount_pct) / 100),
   };
 }
 
