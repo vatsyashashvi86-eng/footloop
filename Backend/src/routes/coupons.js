@@ -1,4 +1,4 @@
-const { AppError } = require('./errors');
+const { AppError } = require('../errors');
 
 const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
