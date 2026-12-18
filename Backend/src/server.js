@@ -5,13 +5,13 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
 const { query } = require('./db');
-const authRoutes = require('./routes/auth');
+const authRoutes = require('./auth');
 const productRoutes = require('./routes/products');
-const cartRoutes = require('./routes/cart');
-const couponRoutes = require('./routes/coupons');
+const cartRoutes = require('./cart');
+const couponRoutes = require('./coupons');
 const orderRoutes = require('./routes/orders');
-const adminRoutes = require('./routes/admin');
-const { AppError } = require('./lib/errors');
+const adminRoutes = require('./admin');
+const { AppError } = require('./errors');
 const { requireAuth, requireAdmin } = require('./middleware/auth');
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET === 'change-me') {
